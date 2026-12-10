@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Our Museum — For Rafiya ❤️</title>
+<meta name="description" content="A little 3D museum made by Ashik, for Rafiya. There's a surprise at the end 🎁">
+<meta property="og:title" content="Our Museum">
+<meta property="og:description" content="For Rafiya ❤️ — there's a surprise at the end 🎁">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0e1512;font-family:'Poppins',sans-serif;color:#222}
+  #scene{position:fixed;inset:0}
+  canvas{display:block}
+
+  /* ---------- Intro / museum doors ---------- */
+  #intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#f3ead9 0%,#e9dcc3 55%,#d9c8a6 100%);transition:opacity .9s ease;overflow:hidden}
+  #intro.gone{opacity:0;pointer-events:none}
+  .columns{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 4vw;pointer-events:none}
+  .col{width:7vw;max-width:74px;
+    background:linear-gradient(90deg,#c9b48a,#fff8ea 30%,#e6d7b8 70%,#bfa87e);box-shadow:inset -8px 0 14px rgba(0,0,0,.12)}
+  .pediment{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(92vw,760px);height:15vh;
+    background:#f7efdc;clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+  .doors{position:relative;width:min(62vw,340px);height:min(52vh,440px);margin-top:9vh;perspective:900px;
+    border:10px solid #8a6b45;border-bottom:none;border-radius:170px 170px 0 0;background:#1c2420;overflow:hidden;
+    box-shadow:0 24px 60px rgba(60,40,10,.35)}
+  .door{position:absolute;top:0;width:50%;height:100%;transition:transform 1.6s cubic-bezier(.6,0,.2,1);
+    background:repeating-linear-gradient(90deg,#5d4126 0 26px,#6e4e2e 26px 52px);border:2px solid #4a331d}
+  .door.left{left:0;transform-origin:left center}.door.right{right:0;transform-origin:right center}
+  .door::after{content:'';position:absolute;top:52%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#c79a3b)}
+  .door.left::after{right:14px}.door.right::after{left:14px}
+  #intro.open .door.left{transform:rotateY(-78deg)}
+  #intro.open .door.right{transform:rotateY(78deg)}
+  .doorGlow{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#fff3cf,#f7c8d8 55%,#22352c 100%)}
+  #intro h1{font-family:'Playfair Display',serif;font-size:clamp(38px,9vw,64px);color:#2c2417;margin-top:18px;letter-spacing:1px;text-align:center;z-index:2}
+  #intro p{color:#6b5a3e;font-size:clamp(14px,3.6vw,17px);margin-top:4px;z-index:2;text-align:center;padding:0 16px}
+  #enterBtn{margin-top:20px;z-index:2;border:none;cursor:pointer;background:#173f31;color:#fff7e8;
+    font:600 17px 'Poppins';padding:15px 38px;border-radius:999px;box-shadow:0 12px 28px rgba(23,63,49,.4);
+    animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .6s}
+  #hud.on{opacity:1}
+  #objective{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    background:rgba(20,28,24,.72);color:#fff7e8;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:500;
+    backdrop-filter:blur(8px);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #topBtns{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;gap:8px;pointer-events:auto}
+  .iconBtn{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,250,240,.92);
+    font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #hint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    color:#fff;font-size:12.5px;text-shadow:0 1px 6px rgba(0,0,0,.8);white-space:nowrap;opacity:.9}
+  #bubble{position:absolute;left:50%;bottom:24%;transform:translate(-50%,10px) scale(.9);background:#fff;color:#26302a;
+    padding:12px 20px;border-radius:20px;font-size:16px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);
+    opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);max-width:86vw;text-align:center}
+  #bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #bubble::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+    border:10px solid transparent;border-top-color:#fff;border-bottom:none}
+  #bubble b{color:#c2436f}
+
+  /* joystick */
+  #joy{position:absolute;left:22px;bottom:calc(64px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;
+    background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none;backdrop-filter:blur(4px)}
+  #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);
+    background:rgba(255,250,240,.95);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:20px}
+  @media (hover:hover) and (pointer:fine){#joy{display:none}}
+
+  /* ---------- Proposal card ---------- */
+  #cardWrap{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(18,24,20,.45);backdrop-filter:blur(3px);padding:16px}
+  #cardWrap.show{display:flex}
+  #card{position:relative;background:#fffaf0;border-radius:26px;padding:34px 30px 30px;text-align:center;
+    width:min(92vw,430px);box-shadow:0 30px 80px rgba(0,0,0,.45);animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{from{transform:scale(.7) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  #cat{font-size:74px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+  #card h2{font-family:'Playfair Display',serif;font-size:clamp(27px,7vw,36px);color:#2b2118;margin:14px 0 6px}
+  #cardSub{color:#8a7a63;font-size:14.5px;min-height:22px;margin-bottom:20px}
+  #btnRow{position:relative;display:flex;gap:14px;justify-content:center;align-items:center;min-height:64px}
+  #yesBtn{border:none;cursor:pointer;background:linear-gradient(135deg,#ff6b9d,#e8437c);color:#fff;font:700 19px 'Poppins';
+    padding:16px 44px;border-radius:999px;box-shadow:0 12px 28px rgba(232,67,124,.45);transition:transform .3s,padding .3s;font-size .3s;z-index:2}
+  #noBtn{border:2px solid #e3d5bd;cursor:pointer;background:#fff;color:#7a6a52;font:600 16px 'Poppins';
+    padding:13px 30px;border-radius:999px;transition:all .25s}
+  #cardX{position:absolute;top:10px;right:14px;border:none;background:none;font-size:18px;color:#b7a888;cursor:pointer}
+  #continueBtn{display:none;margin:6px auto 0;border:none;cursor:pointer;background:#173f31;color:#fff7e8;
+    font:600 16px 'Poppins';padding:14px 36px;border-radius:999px}
+
+  /* ---------- Kiss prompt ---------- */
+  #kissBar{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:40;
+    background:rgba(24,30,26,.94);color:#fff7e8;border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.34,1.4,.64,1);max-width:94vw}
+  #kissBar.show{transform:translate(-50%,0)}
+  #kissBar .txt{font-size:15.5px;font-weight:500;white-space:nowrap}
+  #kissNo{border:none;cursor:pointer;background:transparent;color:#cfc4ae;font:500 14.5px 'Poppins';padding:10px 6px;white-space:nowrap}
+  #kissYes{border:none;cursor:pointer;background:#fff7e8;color:#173f31;font:700 15.5px 'Poppins';padding:12px 26px;border-radius:999px}
+
+  /* ---------- Final ---------- */
+  #final{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding-bottom:9vh;background:linear-gradient(180deg,transparent 45%,rgba(20,14,18,.72));text-align:center}
+  #final.show{display:flex}
+  #final h2{font-family:'Playfair Display',serif;color:#fff;font-size:clamp(32px,8.5vw,54px);text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  #final p{color:#ffd9e6;font-size:clamp(15px,4vw,18px);margin:8px 18px 20px}
+  #replayBtn{border:none;cursor:pointer;background:#fff;color:#c2436f;font:700 15.5px 'Poppins';padding:13px 32px;border-radius:999px}
+
+  .heart{position:fixed;top:-40px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(340deg);opacity:.15}}
+  #loading{position:fixed;inset:0;z-index:70;background:#101613;color:#f3ead9;display:flex;flex-direction:column;gap:12px;
+    align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:26px;transition:opacity .6s}
+  #loading.gone{opacity:0;pointer-events:none}
+  #loading .h{font-size:44px;animation:pulse 1.2s infinite}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div id="loading"><div class="h">❤️</div><div>Our Museum</div><div style="font-family:Poppins;font-size:13px;opacity:.7">opening the doors…</div></div>
+
+<div id="intro">
+  <div class="pediment"></div>
+  <div class="columns"><div class="col"></div><div class="col"></div></div>
+  <div class="doors"><div class="doorGlow"></div><div class="door left"></div><div class="door right"></div></div>
+  <h1>Our Museum</h1>
+  <p>For <b>RAFIYA</b> ❤️ &nbsp;·&nbsp; there's a surprise at the end 🎁</p>
+  <button id="enterBtn">Enter the museum 🚪</button>
+</div>
+
+<div id="hud">
+  <div id="objective">🏛️ Welcome, Rafiya — walk to Ashik ❤️</div>
+  <div id="topBtns">
+    <button class="iconBtn" id="musicBtn" title="Music">🎵</button>
+    <button class="iconBtn" id="fsBtn" title="Fullscreen">⛶</button>
+  </div>
+  <div id="bubble"></div>
+  <div id="joy"><div id="joyKnob">🕹️</div></div>
+  <div id="hint">Drag to look around · joystick / WASD to walk</div>
+</div>
+
+<div id="cardWrap">
+  <div id="card">
+    <button id="cardX">✕</button>
+    <div id="cat">🐱💗</div>
+    <h2 id="cardTitle">Will you marry me? 🥺❤️</h2>
+    <div id="cardSub">please say yes 🥺</div>
+    <div id="btnRow">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+    <button id="continueBtn">Continue ❤️</button>
+  </div>
+</div>
+
+<div id="kissBar">
+  <div class="txt">💋 Ashik wants to kiss you</div>
+  <button id="kissNo">Not now</button>
+  <button id="kissYes">Yes</button>
+</div>
+
+<div id="final">
+  <h2>ASHIK ❤️ RAFIYA</h2>
+  <p>forever starts now ❤️<br>— made with love, only for you</p>
+  <button id="replayBtn">↻ Visit again</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= Renderer / Scene ================= */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141c17);
+scene.fog = new THREE.Fog(0x141c17, 26, 46);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 100);
+
+scene.add(new THREE.AmbientLight(0xfff2df,.85));
+const sun = new THREE.DirectionalLight(0xffffff,1.1);
+sun.position.set(6,12,6); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;
+scene.add(sun);
+
+/* ================= Helpers ================= */
+const M = (c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function box(w,h,d,c,x=0,y=0,z=0,ry=0){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));
+  m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function canvasTex(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+function heartPath(x,cx,cy,s){
+  x.beginPath();x.moveTo(cx,cy+s*.85);
+  x.bezierCurveTo(cx-s*1.25,cy+s*.05,cx-s*.72,cy-s*.95,cx,cy-s*.32);
+  x.bezierCurveTo(cx+s*.72,cy-s*.95,cx+s*1.25,cy+s*.05,cx,cy+s*.85);x.closePath();
+}
+
+/* ================= The gallery ================= */
+const ROOM={w:26,d:20,h:7.5};
+// floor tiles
+const floorTex=canvasTex(512,512,(x,w,h)=>{
+  x.fillStyle='#efe6d4';x.fillRect(0,0,w,h);
+  const n=4,s=w/n;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    if((i+j)%2===0){x.fillStyle='#e7dbc4';x.fillRect(i*s,j*s,s,s);}
+    x.strokeStyle='#c9b995';x.lineWidth=3;x.strokeRect(i*s,j*s,s,s);
+  }
+});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(6,5);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w,ROOM.d),
+  new THREE.MeshStandardMaterial({map:floorTex,roughness:.35,metalness:.05}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// walls (back = dark green feature wall)
+function wall(w,h,c,x,y,z,ry){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(c,.95));
+  m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;scene.add(m);return m;
+}
+wall(ROOM.w,ROOM.h,0x14352a,0,ROOM.h/2,-ROOM.d/2,0);                 // feature
+wall(ROOM.w,ROOM.h,0xf2ecdd,0,ROOM.h/2, ROOM.d/2,Math.PI);          // entrance
+wall(ROOM.d,ROOM.h,0xece4d2,-ROOM.w/2,ROOM.h/2,0, Math.PI/2);       // left
+wall(ROOM.d,ROOM.h,0xece4d2, ROOM.w/2,ROOM.h/2,0,-Math.PI/2);       // right
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w,ROOM.d),M(0xf7f1e2,.95));
+ceil.rotation.x=Math.PI/2;ceil.position.y=ROOM.h;scene.add(ceil);
+// skirting + gold trim on feature wall
+box(ROOM.w,.28,.12,0xc9a24b,0,ROOM.h-.4,-ROOM.d/2+.07);
+box(ROOM.w,.5,.14,0x0d281e,0,.25,-ROOM.d/2+.07);
+
+/* ---- framed "memories" (painted, no photos needed) ---- */
+function artTex(kind,title,sub){
+  return canvasTex(640,800,(x,w,h)=>{
+    const skies={sunset:['#ffd9a0','#ff8fab','#7b4b94'],sea:['#bfe8ff','#5fb4d9','#1d5f7a'],
+      night:['#2b2a5e','#6a4b9e','#e88bb0'],garden:['#fff3c9','#a8d8a8','#3f7a52'],
+      blush:['#ffe5ec','#ffb3c6','#c2436f'],gold:['#fff8e1','#f3d27a','#9a6b1f']};
+    const g=x.createLinearGradient(0,0,0,h),s=skies[kind];
+    g.addColorStop(0,s[0]);g.addColorStop(.55,s[1]);g.addColorStop(1,s[2]);
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    // sun / moon
+    x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(w*.72,h*.24,58,0,7);x.fill();
+    x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.arc(w*.72,h*.24,92,0,7);x.fill();
+    // hills / sea
+    x.fillStyle='rgba(30,30,50,.35)';
+    x.beginPath();x.moveTo(0,h*.68);
+    x.bezierCurveTo(w*.3,h*.55,w*.55,h*.78,w,h*.62);x.lineTo(w,h);x.lineTo(0,h);x.fill();
+    x.fillStyle='rgba(20,20,40,.5)';
+    x.beginPath();x.moveTo(0,h*.8);x.bezierCurveTo(w*.35,h*.7,w*.65,h*.9,w,h*.78);
+    x.lineTo(w,h);x.lineTo(0,h);x.fill();
+    // couple silhouettes holding hands
+    const gy=h*.82;
+    x.fillStyle='#1d1626';
+    const person=(cx,ph,dress)=>{
+      x.beginPath();x.arc(cx,gy-ph,26,0,7);x.fill();               // head
+      if(dress){x.beginPath();x.moveTo(cx,gy-ph+22);x.lineTo(cx-44,gy);
+        x.lineTo(cx+44,gy);x.closePath();x.fill();}
+      else{x.fillRect(cx-20,gy-ph+22,40,ph-60);x.fillRect(cx-20,gy-46,15,46);x.fillRect(cx+6,gy-46,15,46);}
+    };
+    person(w*.44,190,false);person(w*.57,172,true);
+    x.strokeStyle='#1d1626';x.lineWidth=13;x.lineCap='round';
+    x.beginPath();x.moveTo(w*.465,gy-128);x.lineTo(w*.545,gy-118);x.stroke(); // joined hands
+    // floating hearts
+    for(let i=0;i<14;i++){
+      x.fillStyle=`rgba(255,${90+Math.random()*80|0},${130+Math.random()*60|0},.85)`;
+      heartPath(x,60+Math.random()*(w-120),60+Math.random()*h*.45,12+Math.random()*20);x.fill();
+    }
+    // caption plate
+    x.fillStyle='rgba(255,250,240,.94)';x.fillRect(0,h-118,w,118);
+    x.fillStyle='#3a2c1c';x.textAlign='center';
+    x.font='italic 600 44px Georgia';x.fillText(title,w/2,h-62);
+    x.font='26px Georgia';x.fillStyle='#8a7554';x.fillText(sub,w/2,h-24);
+  });
+}
+function frame(tex,x,y,z,ry,w=2.1,h=2.65){
+  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(w+.22,h+.22,.12),M(0x8a6b45,.5));
+  fr.castShadow=true;g.add(fr);
+  const inner=new THREE.Mesh(new THREE.BoxGeometry(w+.06,h+.06,.13),M(0xf5ecd8,.6));g.add(inner);
+  const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:tex,roughness:.55}));
+  pic.position.z=.075;g.add(pic);scene.add(g);
+  // spotlight + cone
+  const sp=new THREE.SpotLight(0xffe9c4,55,14,.55,.6,1.6);
+  const dir=new THREE.Vector3(Math.sin(ry),0,Math.cos(ry));
+  sp.position.set(x+dir.x*2.6,ROOM.h-.3,z+dir.z*2.6);
+  sp.target.position.set(x,y,z);scene.add(sp,sp.target);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(1.5,ROOM.h-y-.2,24,1,true),
+    new THREE.MeshBasicMaterial({color:0xffe2ae,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+  cone.position.set(x+dir.x*1.3,(ROOM.h+y)/2,z+dir.z*1.3);scene.add(cone);
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.3,12),M(0x222222,.4));
+  lamp.position.copy(sp.position);scene.add(lamp);
+  return g;
+}
+const arts=[
+  ['sunset','Our First Hello','where it all began'],
+  ['blush','Your Smile','my favourite view'],
+  ['sea','You & Me','against the whole world'],
+  ['garden','Every Little Moment','with you, always'],
+  ['night','Under the Stars','I found my home'],
+  ['gold','Forever','ASHIK ❤️ RAFIYA'],
+];
+frame(artTex(...arts[0]),-ROOM.w/2+.12,3.4,-5.5, Math.PI/2);
+frame(artTex(...arts[1]),-ROOM.w/2+.12,3.4, 0.5, Math.PI/2);
+frame(artTex(...arts[2]),-ROOM.w/2+.12,3.4, 6.5, Math.PI/2);
+frame(artTex(...arts[3]), ROOM.w/2-.12,3.4,-5.5,-Math.PI/2);
+frame(artTex(...arts[4]), ROOM.w/2-.12,3.4, 0.5,-Math.PI/2);
+frame(artTex(...arts[5]), ROOM.w/2-.12,3.4, 6.5,-Math.PI/2);
+frame(artTex('sunset','ASHIK ❤️ RAFIYA','the masterpiece'),-7.6,3.5,-ROOM.d/2+.12,0,2.5,3.1);
+frame(artTex('blush','Only You','in every lifetime'), 7.6,3.5,-ROOM.d/2+.12,0,2.5,3.1);
+
+/* ---- big screen on feature wall ---- */
+let screenTex;
+function drawScreen(line1,line2,emoji){
+  screenTex=canvasTex(1024,640,(x,w,h)=>{
+    const g=x.createRadialGradient(w/2,h/2,60,w/2,h/2,w*.7);
+    g.addColorStop(0,'#2c5c48');g.addColorStop(1,'#0f2c20');
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.strokeStyle='#c9a24b';x.lineWidth=6;x.strokeRect(26,26,w-52,h-52);
+    for(let i=0;i<26;i++){x.fillStyle=`rgba(255,150,180,${.25+Math.random()*.5})`;
+      heartPath(x,60+Math.random()*(w-120),50+Math.random()*(h-100),10+Math.random()*18);x.fill();}
+    x.textAlign='center';x.fillStyle='#fff7e8';
+    x.font='110px serif';x.fillText(emoji,w/2,h/2-95);
+    x.font='italic 700 92px Georgia';x.fillText(line1,w/2,h/2+35);
+    x.font='44px Georgia';x.fillStyle='#f3d9a4';x.fillText(line2,w/2,h/2+115);
+  });
+  return screenTex;
+}
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(7.6,4.75),
+  new THREE.MeshStandardMaterial({map:drawScreen('Our Museum','ASHIK  ❤️  RAFIYA','🏛️'),roughness:.4,emissive:0x223322,emissiveIntensity:.35}));
+screen.position.set(0,3.9,-ROOM.d/2+.14);scene.add(screen);
+box(7.9,5.05,.12,0xc9a24b,0,3.9,-ROOM.d/2+.06);
+
+/* ---- plaque, plinths, bench, plants ---- */
+const plaqueTex=canvasTex(640,420,(x,w,h)=>{
+  x.fillStyle='#191919';x.fillRect(0,0,w,h);
+  x.strokeStyle='#c9a24b';x.lineWidth=5;x.strokeRect(18,18,w-36,h-36);
+  x.textAlign='center';x.fillStyle='#fff7e8';
+  x.font='italic 700 74px Georgia';x.fillText('For RAFIYA',w/2,130);
+  x.font='34px Georgia';x.fillStyle='#e8d9b8';
+  x.fillText('Every wall here holds a reason',w/2,205);
+  x.fillText('I choose you — today, tomorrow,',w/2,258);
+  x.fillText('and in every lifetime. ❤️',w/2,311);
+  x.font='italic 32px Georgia';x.fillStyle='#c9a24b';x.fillText('— Ashik',w/2,372);
+});
+const plaque=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.65,.14),
+  [M(0x191919),M(0x191919),M(0x191919),M(0x191919),
+   new THREE.MeshStandardMaterial({map:plaqueTex,roughness:.4}),M(0x191919)]);
+plaque.position.set(0,1.55,-6.4);plaque.rotation.x=-.18;plaque.castShadow=true;scene.add(plaque);
+box(.18,1.1,.18,0x333333,-1,.55,-6.55);box(.18,1.1,.18,0x333333,1,.55,-6.55);
+
+function plinth(x,z,emoji){
+  box(.85,1.15,.85,0xfbf7ec,x,.58,z);
+  const t=canvasTex(256,256,(c,w,h)=>{c.font='150px serif';c.textAlign='center';c.fillText(emoji,w/2,h/2+55);});
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
+  s.scale.set(1,1,1);s.position.set(x,1.85,z);scene.add(s);
+}
+plinth(-5.5,-3,'🌹');plinth(5.5,-3,'💍');plinth(-5.5,3.5,'🧸');plinth(5.5,3.5,'💌');
+// bench
+box(3.2,.18,1,0x9a7a52,0,.62,1.5);
+box(.18,.55,.85,0x6e5638,-1.35,.28,1.5);box(.18,.55,.85,0x6e5638,1.35,.28,1.5);
+// plants
+function plant(x,z){
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.7,14),M(0xb5674c,.8));
+  pot.position.set(x,.35,z);pot.castShadow=true;scene.add(pot);
+  for(let i=0;i<7;i++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.17,1.5,6),M(0x2e7a4f,.8));
+    const a=i/7*Math.PI*2;
+    leaf.position.set(x+Math.cos(a)*.24,1.25,z+Math.sin(a)*.24);
+    leaf.rotation.set(Math.sin(a)*.45,0,Math.cos(a)*.45);leaf.castShadow=true;scene.add(leaf);
+  }
+}
+plant(-11.6,-8.6);plant(11.6,-8.6);plant(-11.6,8.6);plant(11.6,8.6);
+// red carpet to the screen
+const carpet=new THREE.Mesh(new THREE.PlaneGeometry(3,13),M(0x8e2438,.95));
+carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.02,-2.6);carpet.receiveShadow=true;scene.add(carpet);
+
+/* ================= Avatars ================= */
+function nameTag(text,color){
+  const t=canvasTex(512,128,(x,w,h)=>{
+    x.fillStyle='rgba(20,28,24,.78)';
+    x.beginPath();x.roundRect(96,18,w-192,84,42);x.fill();
+    x.fillStyle=color;x.font='700 52px Poppins, sans-serif';x.textAlign='center';
+    x.fillText(text,w/2,78);
+  });
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+  s.scale.set(1.7,.42,1);s.position.y=2.35;return s;
+}
+function avatar({skin,hair,top,bottom,shoes,longHair,jacket}){
+  const g=new THREE.Group();
+  const part=(geo,c,x,y,z)=>{
+    const m=new THREE.Mesh(geo,M(c,.75));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;
+  };
+  const legL=part(new THREE.CapsuleGeometry(.13,.55,4,10),bottom,-.16,.48,0);
+  const legR=part(new THREE.CapsuleGeometry(.13,.55,4,10),bottom, .16,.48,0);
+  part(new THREE.BoxGeometry(.2,.11,.34),shoes,-.16,.06,.05);
+  part(new THREE.BoxGeometry(.2,.11,.34),shoes, .16,.06,.05);
+  const torso=part(new THREE.CapsuleGeometry(.34,.5,6,14),top,0,1.22,0);
+  torso.scale.set(1,1,.78);
+  if(jacket){ // varsity stripe
+    const stripe=part(new THREE.TorusGeometry(.35,.045,8,24),0xffffff,0,1.38,0);
+    stripe.rotation.x=Math.PI/2;stripe.scale.set(1,.78,1);
+  }
+  const armGeo=new THREE.CapsuleGeometry(.105,.48,4,10);
+  armGeo.translate(0,-.32,0);
+  const armL=part(armGeo,top,-.45,1.48,0);armL.rotation.z= .14;
+  const armR=part(armGeo,top, .45,1.48,0);armR.rotation.z=-.14;
+  const handGeo=new THREE.SphereGeometry(.1,10,10);handGeo.translate(0,-.68,0);
+  const handL=new THREE.Mesh(handGeo,M(skin,.7));armL.add(handL);
+  const handR=new THREE.Mesh(handGeo,M(skin,.7));armR.add(handR);
+  const head=part(new THREE.SphereGeometry(.3,24,20),skin,0,1.88,0);
+  // eyes + smile
+  [-.11,.11].forEach(ex=>{
+    const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),M(0x241a14,.4));
+    e.position.set(ex,1.93,.27);g.add(e);
+  });
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.018,6,16,Math.PI),M(0xa34a5e,.5));
+  smile.position.set(0,1.8,.275);smile.rotation.z=Math.PI;g.add(smile);
+  [-.19,.19].forEach(cx=>{
+    const blush=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),
+      new THREE.MeshBasicMaterial({color:0xffa8bc,transparent:true,opacity:.75}));
+    blush.position.set(cx,1.82,.24);blush.scale.z=.4;g.add(blush);
+  });
+  // hair
+  const hairTop=part(new THREE.SphereGeometry(.325,24,18,0,Math.PI*2,0,Math.PI*.58),hair,0,1.93,-.02);
+  if(longHair){
+    const back=part(new THREE.CapsuleGeometry(.3,.85,6,14),hair,0,1.32,-.2);
+    back.scale.set(1.05,1,.55);
+    [-.3,.3].forEach(sx=>{
+      const side=part(new THREE.CapsuleGeometry(.1,.6,4,10),hair,sx,1.45,.08);
+    });
+  }
+  g.userData={legL,legR,armL,armR,head,torso};
+  scene.add(g);return g;
+}
+const rafiya=avatar({skin:0xf2c49b,hair:0x4a2c1a,top:0x9fd3e8,bottom:0xffffff,shoes:0xf6e3ec,longHair:true});
+rafiya.position.set(0,0,7.6);rafiya.rotation.y=Math.PI;
+rafiya.add(nameTag('RAFIYA','#ffb3c6'));
+const ashik=avatar({skin:0xe8b088,hair:0x1c1410,top:0x2c5f9e,bottom:0x23262b,shoes:0xffffff,jacket:true});
+ashik.position.set(2.6,0,-4.6);ashik.rotation.y=.5;
+ashik.add(nameTag('ASHIK','#a8d8ff'));
+// beacon hearts above Ashik
+const beacon=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:canvasTex(256,256,(x,w,h)=>{x.font='170px serif';x.textAlign='center';x.fillText('❤️',w/2,h/2+62);}),
+  transparent:true}));
+beacon.scale.set(.85,.85,1);scene.add(beacon);
+
+/* falling hearts (3D) */
+const rain=[];
+{
+  const t=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#ff5f8f';heartPath(x,64,64,42);x.fill();});
+  for(let i=0;i<90;i++){
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.95}));
+    s.scale.setScalar(.22+Math.random()*.3);
+    s.position.set((Math.random()-.5)*22,Math.random()*8,(Math.random()-.5)*16);
+    s.visible=false;scene.add(s);
+    rain.push({s,v:.7+Math.random()*1.1,ph:Math.random()*7});
+  }
+}
+let raining=false;
+
+/* ================= Controls ================= */
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joyVec={x:0,y:0};
+{
+  const joy=document.getElementById('joy'),knob=document.getElementById('joyKnob');
+  let id=null;
+  const move=e=>{
+    const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;
+    const d=Math.hypot(dx,dy),max=42;
+    if(d>max){dx*=max/d;dy*=max/d;}
+    knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+    joyVec={x:dx/max,y:dy/max};
+  };
+  joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);move(e);});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e);});
+  const end=()=>{id=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)';};
+  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+}
+let camYaw=0,camPitch=.34,dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  camYaw-=(e.clientX-lastX)*.005;
+  camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-lastY)*.004,.08,1.05);
+  lastX=e.clientX;lastY=e.clientY;
+});
+addEventListener('pointerup',()=>dragging=false);
+
+/* ================= Story ================= */
+const $=id=>document.getElementById(id);
+let state='intro', walkPhase=0, ashikPhase=0, t0=performance.now();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function bubble(html,ms=2600){
+  const b=$('bubble');b.innerHTML=html;b.classList.add('show');
+  return wait(ms).then(()=>b.classList.remove('show'));
+}
+function objective(t){$('objective').textContent=t;}
+function domHearts(n=70){
+  const em=['❤️','💗','💖','🌸','💍','✨'];
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div');s.className='heart';
+    s.textContent=em[Math.random()*em.length|0];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(16+Math.random()*30)+'px';
+    s.style.animationDuration=(2.4+Math.random()*2.6)+'s';
+    s.style.animationDelay=(Math.random()*.9)+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),6500);
+  }
+}
+
+/* soft generated piano-ish music (no copyrighted audio) */
+let audioCtx=null,musicOn=false,musicTimer=null;
+function note(f,t,dur=.9,vol=.12){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.value=f;
+  const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+  o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=vol*.25;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(audioCtx.destination);o2.connect(g2).connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);o2.start(t);o2.stop(t+dur);
+}
+function playMelody(){
+  if(!musicOn)return;
+  const seq=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,659.25,
+             440,523.25,659.25,880,659.25,523.25,493.88,587.33];
+  const t=audioCtx.currentTime+.05;
+  seq.forEach((f,i)=>note(f,t+i*.42,1.1,.09));
+  [261.63,220,174.61,196].forEach((f,i)=>note(f,t+i*1.68,1.9,.07));
+  musicTimer=setTimeout(playMelody,seq.length*420+600);
+}
+$('musicBtn').onclick=()=>{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  musicOn=!musicOn;$('musicBtn').textContent=musicOn?'🔊':'🎵';
+  if(musicOn){audioCtx.resume();playMelody();}else clearTimeout(musicTimer);
+};
+$('fsBtn').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.();
+};
+
+$('enterBtn').onclick=async()=>{
+  $('intro').classList.add('open');
+  await wait(1500);
+  $('intro').classList.add('gone');$('hud').classList.add('on');
+  state='explore';
+  bubble('🏛️ <b>Rafiya</b>, welcome to our museum…',2800);
+};
+
+async function meetSequence(){
+  state='meet';beacon.visible=false;
+  objective('💗 Ashik has something to show you…');
+  rafiya.rotation.y=Math.atan2(ashik.position.x-rafiya.position.x,ashik.position.z-rafiya.position.z);
+  ashik.rotation.y=Math.atan2(rafiya.position.x-ashik.position.x,rafiya.position.z-ashik.position.z);
+  await bubble('🥺 <b>Rafiya…</b> you came!',2400);
+  await bubble('I made this whole museum for you ❤️',2600);
+  await bubble('Come, let me carry you to the surprise 🎁',2600);
+  /* carry */
+  state='carry';
+  objective('🥰 Ashik is carrying you…');
+  const startA=ashik.position.clone(), startR=rafiya.position.clone();
+  const dest=new THREE.Vector3(0,0,-4.9);
+  const tStart=performance.now(), dur=5200;
+  bubble('carrying you again 🥰',3200);
+  await new Promise(res=>{
+    (function step(){
+      const k=Math.min(1,(performance.now()-tStart)/dur);
+      const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      ashik.position.lerpVectors(startA,dest,e);
+      ashik.rotation.y=Math.atan2(dest.x-startA.x,dest.z-startA.z)*(1-k)+Math.PI*k;
+      // Rafiya cradled in his arms, in front of him
+      const fwd=new THREE.Vector3(Math.sin(ashik.rotation.y),0,Math.cos(ashik.rotation.y));
+      rafiya.position.copy(ashik.position).addScaledVector(fwd,.52);
+      rafiya.position.y=.78+Math.sin(performance.now()*.008)*.03;
+      rafiya.rotation.set(-.5,ashik.rotation.y+Math.PI/2,0);
+      rafiya.userData.legL.rotation.x=-1.2;rafiya.userData.legR.rotation.x=-.9;
+      rafiya.userData.armL.rotation.x=-2.4;rafiya.userData.armR.rotation.x=-.6;
+      ashik.userData.armL.rotation.x=-1.25;ashik.userData.armR.rotation.x=-1.25;
+      if(k<1)requestAnimationFrame(step);else res();
+    })();
+  });
+  /* put her down facing him, he kneels */
+  rafiya.position.set(0,0,-4.15);rafiya.rotation.set(0,Math.PI,0);
+  rafiya.userData.legL.rotation.x=rafiya.userData.legR.rotation.x=0;
+  rafiya.userData.armL.rotation.x=rafiya.userData.armR.rotation.x=0;
+  ashik.position.copy(dest);ashik.rotation.y=0;
+  await wait(500);
+  bubble('please say yes 🥺',3000);
+  // kneel: lower body, one leg bent, arms up with ring
+  ashik.position.y=-.42;
+  ashik.userData.legL.rotation.x=-1.5;ashik.userData.legR.rotation.x=.4;
+  ashik.userData.armL.rotation.x=-1.5;ashik.userData.armR.rotation.x=-1.5;
+  const ring=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:canvasTex(256,256,(x,w,h)=>{x.font='170px serif';x.textAlign='center';x.fillText('💍',w/2,h/2+62);}),
+    transparent:true}));
+  ring.scale.set(.7,.7,1);ring.position.set(0,1.55,-4.55);scene.add(ring);
+  ashik.userData.ring=ring;
+  await wait(700);
+  state='proposal';
+  objective('💍 A question for you, Rafiya…');
+  $('cardWrap').classList.add('show');
+}
+
+/* proposal buttons */
+let noCount=0;
+const noTexts=['No','Are you sure? 🥺','Really sure?','Think again! 💗','Last chance!',
+  'Surely not? 😢','You might regret this!','Give it another thought!',
+  'Are you absolutely certain?','This could be a mistake!','Have a heart! ❤️',
+  'Don\'t be so cold! 🥶','Change of heart?','Wouldn\'t you reconsider?',
+  'Is that your final answer?','You\'re breaking my heart 💔'];
+function dodgeNo(){
+  noCount++;
+  const yes=$('yesBtn'),no=$('noBtn');
+  const scale=1+noCount*.16;
+  yes.style.transform=`scale(${Math.min(scale,2.6)})`;
+  no.textContent=noTexts[Math.min(noCount,noTexts.length-1)];
+  if(noCount>=6)$('cardSub').textContent='okay now you’re doing it on purpose 😂';
+  if(noCount>=9){no.style.display='none';$('cardSub').textContent='there is only one answer left 😌❤️';}
+  else{
+    const card=$('card'),r=card.getBoundingClientRect();
+    no.style.position='absolute';
+    no.style.left=(Math.random()*(r.width-150))+'px';
+    no.style.top=(Math.random()*(r.height-70))+'px';
+    no.style.transform=`scale(${Math.max(.55,1-noCount*.05)})`;
+  }
+}
+$('noBtn').addEventListener('pointerenter',e=>{if(matchMedia('(hover:hover)').matches)dodgeNo();});
+$('noBtn').addEventListener('click',dodgeNo);
+$('cardX').onclick=()=>{ $('cardSub').textContent='nice try 😏 there’s no escape from love'; dodgeNo(); };
+
+$('yesBtn').onclick=async()=>{
+  $('cat').textContent='🐱💍';
+  $('cardTitle').textContent='YESSS!!! 💍';
+  $('cardSub').textContent='forever starts now ❤️';
+  $('btnRow').style.display='none';$('cardX').style.display='none';
+  $('continueBtn').style.display='block';
+  screen.material.map=drawScreen('forever starts now','ASHIK  ❤️  RAFIYA','💍');
+  screen.material.needsUpdate=true;
+  raining=true;rain.forEach(r=>r.s.visible=true);
+  domHearts(90);
+  objective('💍 She said YES!!!');
+  // Ashik stands, arms up celebrating
+  ashik.position.y=0;
+  ashik.userData.legL.rotation.x=ashik.userData.legR.rotation.x=0;
+  ashik.userData.armL.rotation.x=-3;ashik.userData.armR.rotation.x=-3;
+  if(ashik.userData.ring)ashik.userData.ring.visible=false;
+};
+$('continueBtn').onclick=async()=>{
+  $('cardWrap').classList.remove('show');
+  state='kiss';
+  objective('💋 One more thing…');
+  // face each other close
+  ashik.position.set(0,0,-4.75);ashik.rotation.y=0;
+  rafiya.position.set(0,0,-4.05);rafiya.rotation.y=Math.PI;
+  ashik.userData.armL.rotation.x=ashik.userData.armR.rotation.x=0;
+  await wait(600);
+  $('kissBar').classList.add('show');
+};
+$('kissNo').onclick=async()=>{
+  $('kissBar').classList.remove('show');
+  await bubble('okay… I’ll wait 🥺❤️',2200);
+  $('kissBar').classList.add('show');
+};
+$('kissYes').onclick=async()=>{
+  $('kissBar').classList.remove('show');
+  state='final';
+  objective('❤️ ASHIK ❤️ RAFIYA ❤️');
+  // embrace: move together, arms around, heads tilt in
+  const tStart=performance.now();
+  await new Promise(res=>{
+    (function step(){
+      const k=Math.min(1,(performance.now()-tStart)/1400);
+      rafiya.position.z=THREE.MathUtils.lerp(-4.05,-4.42,k);
+      ashik.userData.armL.rotation.x=ashik.userData.armR.rotation.x=-1.15*k;
+      rafiya.userData.armL.rotation.x=rafiya.userData.armR.rotation.x=-1.15*k;
+      ashik.userData.head.rotation.x=.28*k;
+      rafiya.userData.head.rotation.x=.28*k;
+      if(k<1)requestAnimationFrame(step);else res();
+    })();
+  });
+  domHearts(110);
+  bubble('💋❤️ forever starts now ❤️',3600);
+  await wait(1600);
+  $('final').classList.add('show');
+};
+$('replayBtn').onclick=()=>location.reload();
+
+/* ================= Main loop ================= */
+const clock=new THREE.Clock();
+function animateWalk(av,phase,amount){
+  const u=av.userData;
+  u.legL.rotation.x=Math.sin(phase)*.75*amount;
+  u.legR.rotation.x=-Math.sin(phase)*.75*amount;
+  if(state!=='carry'){
+    u.armL.rotation.x=-Math.sin(phase)*.6*amount;
+    u.armR.rotation.x=Math.sin(phase)*.6*amount;
+  }
+}
+function tick(){
+  requestAnimationFrame(tick);
+  const dt=Math.min(clock.getDelta(),.05), now=performance.now();
+  const t=(now-t0)/1000;
+
+  if(state==='explore'){
+    let mx=joyVec.x,mz=joyVec.y;
+    if(keys['w']||keys['arrowup'])mz-=1;
+    if(keys['s']||keys['arrowdown'])mz+=1;
+    if(keys['a']||keys['arrowleft'])mx-=1;
+    if(keys['d']||keys['arrowright'])mx+=1;
+    const len=Math.hypot(mx,mz);
+    if(len>.12){
+      mx/=Math.max(len,1);mz/=Math.max(len,1);
+      const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
+      // camera-relative movement
+      const vx=(mx*cos+mz*sin), vz=(-mx*sin+mz*cos);
+      const speed=3.4;
+      rafiya.position.x=THREE.MathUtils.clamp(rafiya.position.x+vx*speed*dt,-11.8,11.8);
+      rafiya.position.z=THREE.MathUtils.clamp(rafiya.position.z+vz*speed*dt,-8.8,8.8);
+      const targetYaw=Math.atan2(vx,vz);
+      let d=targetYaw-rafiya.rotation.y;
+      while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+      rafiya.rotation.y+=d*Math.min(1,dt*10);
+      walkPhase+=dt*11;
+      rafiya.position.y=Math.abs(Math.sin(walkPhase))*.06;
+      animateWalk(rafiya,walkPhase,1);
+    }else{
+      rafiya.position.y*=.8;
+      animateWalk(rafiya,walkPhase,0);
+      rafiya.userData.armL.rotation.x=Math.sin(t*1.6)*.06;
+      rafiya.userData.armR.rotation.x=-Math.sin(t*1.6)*.06;
+    }
+    // Ashik idle: gentle bounce + wave when close
+    const dist=rafiya.position.distanceTo(ashik.position);
+    ashik.position.y=Math.abs(Math.sin(t*2.2))*.05;
+    if(dist<5){
+      ashik.rotation.y=Math.atan2(rafiya.position.x-ashik.position.x,rafiya.position.z-ashik.position.z);
+      ashik.userData.armR.rotation.z=-2.6+Math.sin(t*7)*.45; // waving
+    }else ashik.userData.armR.rotation.z=-.14;
+    if(dist<1.7)meetSequence();
+  }
+  if(state==='carry'){
+    ashikPhase+=dt*9;
+    ashik.userData.legL.rotation.x=Math.sin(ashikPhase)*.7;
+    ashik.userData.legR.rotation.x=-Math.sin(ashikPhase)*.7;
+    ashik.position.y=Math.abs(Math.sin(ashikPhase))*.05;
+  }
+  if(state==='final'){
+    ashik.position.y=Math.abs(Math.sin(t*3))*.04;
+    rafiya.position.y=Math.abs(Math.sin(t*3+.4))*.04;
+  }
+  // beacon
+  beacon.position.set(ashik.position.x,2.95+Math.sin(t*2.6)*.14,ashik.position.z);
+  const bs=.8+Math.sin(t*3.4)*.1;beacon.scale.set(bs,bs,1);
+
+  // heart rain
+  if(raining)for(const r of rain){
+    r.s.position.y-=r.v*dt;
+    r.s.position.x+=Math.sin(t*2+r.ph)*dt*.5;
+    if(r.s.position.y<.1)r.s.position.y=7.5;
+  }
+
+  // camera follows Rafiya (or the couple during story beats)
+  const focus=(state==='explore'||state==='intro')?rafiya.position:
+    new THREE.Vector3().addVectors(ashik.position,rafiya.position).multiplyScalar(.5);
+  const dist=(state==='proposal'||state==='kiss'||state==='final')?6.2:7.6;
+  const cx=focus.x+Math.sin(camYaw)*Math.cos(camPitch)*dist;
+  const cz=focus.z+Math.cos(camYaw)*Math.cos(camPitch)*dist;
+  const cy=1.7+Math.sin(camPitch)*dist;
+  camera.position.lerp(new THREE.Vector3(
+    THREE.MathUtils.clamp(cx,-14,14),Math.min(cy,7),THREE.MathUtils.clamp(cz,-11.5,12.5)),Math.min(1,dt*4));
+  camera.lookAt(focus.x,1.45,focus.z);
+
+  renderer.render(scene,camera);
+}
+tick();
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+setTimeout(()=>$('loading').classList.add('gone'),500);
+</script>
+</body>
+</html>
