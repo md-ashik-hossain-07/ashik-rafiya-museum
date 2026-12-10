@@ -650,8 +650,8 @@ $('enterBtn').onclick=async()=>{
       rafiya.userData.legL.rotation.z=.18;rafiya.userData.legR.rotation.z=.3;
       rafiya.userData.armL.rotation.set(-2.34,0,-2.54);rafiya.userData.foreL.rotation.x=.8;
       rafiya.userData.armR.rotation.set(.56,0,-.09);rafiya.userData.foreR.rotation.x=-.6;
-      rafiya.rotation.set(-.22,Math.PI,-Math.PI/2+.3);
-      const centre=ashik.position.clone();centre.z-=.42;centre.x+=.34;centre.y=1.34;
+      rafiya.rotation.set(-.22,Math.PI,-Math.PI/2+.42);
+      const centre=ashik.position.clone();centre.z-=.42;centre.x+=.34;centre.y=1.4;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
       camYaw=Math.PI+1.25;camPitch=.18;
@@ -706,11 +706,11 @@ async function meetSequence(){
       ashik.userData.armR.rotation.set(-.85,0,-1.05);
       ashik.userData.foreL.rotation.x=-.55; ashik.userData.foreR.rotation.x=-.55;
       // Rafiya horizontal across his chest, head by his shoulder
-      rafiya.rotation.set(-.22,ashik.rotation.y,-Math.PI/2+.3);
+      rafiya.rotation.set(-.22,ashik.rotation.y,-Math.PI/2+.42);
       const fwd=new THREE.Vector3(Math.sin(ashik.rotation.y),0,Math.cos(ashik.rotation.y));
       const right=new THREE.Vector3(-Math.cos(ashik.rotation.y),0,Math.sin(ashik.rotation.y));
       const centre=ashik.position.clone().addScaledVector(fwd,.42).addScaledVector(right,.34);
-      centre.y=1.34+Math.sin(performance.now()*.008)*.025;
+      centre.y=1.4+Math.sin(performance.now()*.008)*.025;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
       // swing camera to his front-side: the carry reads clearly, not from behind
