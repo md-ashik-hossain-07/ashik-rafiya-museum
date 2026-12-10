@@ -393,7 +393,7 @@ function nameTag(text,color){
     x.fillStyle=color;x.font='700 52px Poppins, sans-serif';x.textAlign='center';
     x.fillText(text,w/2,78);
   });
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
   s.scale.set(1.25,.31,1);s.position.y=2.22;return s;
 }
 function avatar({skin,hair,top,bottom,shoes,longHair,jacket,female}){
@@ -643,24 +643,24 @@ $('enterBtn').onclick=async()=>{
     if(demo==='carry'){
       state='carry';objective('🥰 Ashik is carrying you…');
       ashik.position.set(0,0,-4.6);ashik.rotation.y=Math.PI;
-      ashik.userData.armL.rotation.set(-1.5,0,.8);
-      ashik.userData.armR.rotation.set(-1.5,0,-.8);
+      ashik.userData.armL.rotation.set(-.85,0,.75);
+      ashik.userData.armR.rotation.set(-.85,0,-1.05);
       resetPose(rafiya);rafiya.rotation.order='YXZ';
       rafiya.userData.shinL.rotation.z=1.15;rafiya.userData.shinR.rotation.z=1.3;
       rafiya.userData.legL.rotation.z=.18;rafiya.userData.legR.rotation.z=.3;
-      rafiya.userData.armL.rotation.set(.4,0,2.75);rafiya.userData.foreL.rotation.x=1.5;
-      rafiya.userData.armR.rotation.set(.2,0,2.35);rafiya.userData.foreR.rotation.x=1.3;
+      rafiya.userData.armL.rotation.set(-2.34,0,-2.54);rafiya.userData.foreL.rotation.x=.8;
+      rafiya.userData.armR.rotation.set(.56,0,-.09);rafiya.userData.foreR.rotation.x=-.6;
       rafiya.rotation.set(-.22,Math.PI,-Math.PI/2+.1);
-      const centre=ashik.position.clone();centre.z-=.42;centre.y=1.2;
+      const centre=ashik.position.clone();centre.z-=.42;centre.x+=.34;centre.y=1.2;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
       camYaw=Math.PI+1.25;camPitch=.18;
     }else{
       state='final';objective('❤️ ASHIK ❤️ RAFIYA ❤️');
       ashik.position.set(0,0,-4.72);ashik.rotation.y=0;
-      rafiya.position.set(.05,.05,-4.31);rafiya.rotation.y=Math.PI;ashik.position.x=-.05;
+      rafiya.position.set(.05,.05,-4.35);rafiya.rotation.y=Math.PI;ashik.position.x=-.05;
       ashik.userData.armL.rotation.set(-.75,0,.5);ashik.userData.armR.rotation.set(-.75,0,-.5);
-      ashik.userData.foreL.rotation.z=1.45;ashik.userData.foreR.rotation.z=-1.45;
+      ashik.userData.foreL.rotation.z=.55;ashik.userData.foreR.rotation.z=-.55;
       rafiya.userData.armL.rotation.set(-2.25,0,.45);rafiya.userData.armR.rotation.set(-2.25,0,-.45);
       rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.95;
       ashik.userData.torso.rotation.x=.16;rafiya.userData.torso.rotation.x=.1;
@@ -690,8 +690,8 @@ async function meetSequence(){
   rafiya.rotation.order='YXZ';
   rafiya.userData.shinL.rotation.z=1.15; rafiya.userData.shinR.rotation.z=1.3;
   rafiya.userData.legL.rotation.z=.18;   rafiya.userData.legR.rotation.z=.3;
-  rafiya.userData.armL.rotation.set(.4,0,2.75);  rafiya.userData.foreL.rotation.x=1.5;
-  rafiya.userData.armR.rotation.set(.2,0,2.35); rafiya.userData.foreR.rotation.x=1.3;
+  rafiya.userData.armL.rotation.set(-2.34,0,-2.54);rafiya.userData.foreL.rotation.x=.8;
+  rafiya.userData.armR.rotation.set(.56,0,-.09);rafiya.userData.foreR.rotation.x=-.6;
   rafiya.userData.head.rotation.set(.15,0,.25);
   await new Promise(res=>{
     (function step(){
@@ -702,13 +702,14 @@ async function meetSequence(){
       let dy=Math.PI-walkYaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2;
       ashik.rotation.y=walkYaw+dy*Math.max(0,(k-.55)/.45);
       // Ashik's arms: one under her back, one under her knees
-      ashik.userData.armL.rotation.set(-1.5,0,.8);
-      ashik.userData.armR.rotation.set(-1.5,0,-.8);
-      ashik.userData.foreL.rotation.x=-.25; ashik.userData.foreR.rotation.x=-.25;
+      ashik.userData.armL.rotation.set(-.85,0,.75);
+      ashik.userData.armR.rotation.set(-.85,0,-1.05);
+      ashik.userData.foreL.rotation.x=-.55; ashik.userData.foreR.rotation.x=-.55;
       // Rafiya horizontal across his chest, head by his shoulder
       rafiya.rotation.set(-.22,ashik.rotation.y,-Math.PI/2+.1);
       const fwd=new THREE.Vector3(Math.sin(ashik.rotation.y),0,Math.cos(ashik.rotation.y));
-      const centre=ashik.position.clone().addScaledVector(fwd,.42);
+      const right=new THREE.Vector3(-Math.cos(ashik.rotation.y),0,Math.sin(ashik.rotation.y));
+      const centre=ashik.position.clone().addScaledVector(fwd,.42).addScaledVector(right,.34);
       centre.y=1.2+Math.sin(performance.now()*.008)*.025;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
@@ -825,11 +826,11 @@ $('kissYes').onclick=async()=>{
       let dy=Math.PI/2-startYaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
       camYaw=startYaw+dy*e; camPitch=.16;
       // step close, arms around each other, heads tilt in until lips meet
-      rafiya.position.z=THREE.MathUtils.lerp(-4.2,-4.31,e);rafiya.position.x=.05*e;ashik.position.x=-.05*e;
+      rafiya.position.z=THREE.MathUtils.lerp(-4.2,-4.35,e);rafiya.position.x=.05*e;ashik.position.x=-.05*e;
       rafiya.position.y=.05*e;
       ashik.userData.armL.rotation.set(-.75*e,0,.5*e);
       ashik.userData.armR.rotation.set(-.75*e,0,-.5*e);
-      ashik.userData.foreL.rotation.z=1.45*e;ashik.userData.foreR.rotation.z=-1.45*e;
+      ashik.userData.foreL.rotation.z=.55*e;ashik.userData.foreR.rotation.z=-.55*e;
       rafiya.userData.armL.rotation.set(-2.25*e,0,.45*e);
       rafiya.userData.armR.rotation.set(-2.25*e,0,-.45*e);
       rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.95*e;
