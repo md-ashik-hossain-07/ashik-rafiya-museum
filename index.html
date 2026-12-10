@@ -394,7 +394,7 @@ function nameTag(text,color){
     x.fillText(text,w/2,78);
   });
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
-  s.scale.set(1.7,.42,1);s.position.y=2.35;return s;
+  s.scale.set(1.25,.31,1);s.position.y=2.32;return s;
 }
 function avatar({skin,hair,top,bottom,shoes,longHair,jacket}){
   const g=new THREE.Group();
@@ -489,7 +489,7 @@ let joyVec={x:0,y:0};
   const end=()=>{id=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)';};
   joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
 }
-let camYaw=0,camPitch=.34,dragging=false,lastX=0,lastY=0;
+let camYaw=0,camPitch=.26,dragging=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
 addEventListener('pointermove',e=>{
   if(!dragging)return;
