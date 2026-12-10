@@ -520,10 +520,10 @@ function resetPose(av){
 
 const rafiya=avatar({skin:0xf2c49b,hair:0x4a2c1a,top:0x9fd3e8,bottom:0xf4f1ea,shoes:0xf2b8c6,longHair:true,female:true});
 rafiya.scale.setScalar(.94);rafiya.position.set(0,0,7.6);rafiya.rotation.y=Math.PI;
-rafiya.add(nameTag('RAFIYA','#ffb3c6'));
+rafiya.userData.tag=nameTag('RAFIYA','#ffb3c6');rafiya.add(rafiya.userData.tag);
 const ashik=avatar({skin:0xe8b088,hair:0x1c1410,top:0x2c5f9e,bottom:0x23262b,shoes:0xffffff,jacket:true});
 ashik.position.set(2.6,0,-4.6);ashik.rotation.y=.5;
-ashik.add(nameTag('ASHIK','#a8d8ff'));
+ashik.userData.tag=nameTag('ASHIK','#a8d8ff');ashik.add(ashik.userData.tag);
 // beacon hearts above Ashik
 const beacon=new THREE.Sprite(new THREE.SpriteMaterial({
   map:canvasTex(256,256,(x,w,h)=>{x.font='170px serif';x.textAlign='center';x.fillText('❤️',w/2,h/2+62);}),
@@ -639,7 +639,7 @@ $('enterBtn').onclick=async()=>{
 {
   const demo=new URLSearchParams(location.search).get('demo');
   if(demo==='carry'||demo==='kiss'){
-    $('intro').classList.add('gone');$('hud').classList.add('on');beacon.visible=false;
+    $('intro').classList.add('gone');$('hud').classList.add('on');beacon.visible=false;rafiya.userData.tag.visible=false;ashik.userData.tag.visible=false;
     if(demo==='carry'){
       state='carry';objective('🥰 Ashik is carrying you…');
       ashik.position.set(0,0,-4.6);ashik.rotation.y=Math.PI;
@@ -650,8 +650,8 @@ $('enterBtn').onclick=async()=>{
       rafiya.userData.legL.rotation.z=.18;rafiya.userData.legR.rotation.z=.3;
       rafiya.userData.armL.rotation.set(-2.34,0,-2.54);rafiya.userData.foreL.rotation.x=.8;
       rafiya.userData.armR.rotation.set(.56,0,-.09);rafiya.userData.foreR.rotation.x=-.6;
-      rafiya.rotation.set(-.22,Math.PI,-Math.PI/2+.1);
-      const centre=ashik.position.clone();centre.z-=.42;centre.x+=.34;centre.y=1.2;
+      rafiya.rotation.set(-.22,Math.PI,-Math.PI/2+.3);
+      const centre=ashik.position.clone();centre.z-=.42;centre.x+=.34;centre.y=1.34;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
       camYaw=Math.PI+1.25;camPitch=.18;
@@ -661,8 +661,8 @@ $('enterBtn').onclick=async()=>{
       rafiya.position.set(.05,.05,-4.35);rafiya.rotation.y=Math.PI;ashik.position.x=-.05;
       ashik.userData.armL.rotation.set(-.75,0,.5);ashik.userData.armR.rotation.set(-.75,0,-.5);
       ashik.userData.foreL.rotation.z=.55;ashik.userData.foreR.rotation.z=-.55;
-      rafiya.userData.armL.rotation.set(-2.25,0,.45);rafiya.userData.armR.rotation.set(-2.25,0,-.45);
-      rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.95;
+      rafiya.userData.armL.rotation.set(-1.8,0,.45);rafiya.userData.armR.rotation.set(-1.8,0,-.45);
+      rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.55;
       ashik.userData.torso.rotation.x=.16;rafiya.userData.torso.rotation.x=.1;
       ashik.userData.head.rotation.set(.24,0,.18);rafiya.userData.head.rotation.set(.22,0,-.18);
       camYaw=Math.PI/2;camPitch=.16;
@@ -679,7 +679,7 @@ async function meetSequence(){
   await bubble('I made this whole museum for you ❤️',2600);
   await bubble('Come, let me carry you to the surprise 🎁',2600);
   /* carry — clear bridal carry across his chest */
-  state='carry';
+  state='carry';rafiya.userData.tag.visible=false;ashik.userData.tag.visible=false;
   objective('🥰 Ashik is carrying you…');
   const startA=ashik.position.clone();
   const dest=new THREE.Vector3(0,0,-4.9);
@@ -706,11 +706,11 @@ async function meetSequence(){
       ashik.userData.armR.rotation.set(-.85,0,-1.05);
       ashik.userData.foreL.rotation.x=-.55; ashik.userData.foreR.rotation.x=-.55;
       // Rafiya horizontal across his chest, head by his shoulder
-      rafiya.rotation.set(-.22,ashik.rotation.y,-Math.PI/2+.1);
+      rafiya.rotation.set(-.22,ashik.rotation.y,-Math.PI/2+.3);
       const fwd=new THREE.Vector3(Math.sin(ashik.rotation.y),0,Math.cos(ashik.rotation.y));
       const right=new THREE.Vector3(-Math.cos(ashik.rotation.y),0,Math.sin(ashik.rotation.y));
       const centre=ashik.position.clone().addScaledVector(fwd,.42).addScaledVector(right,.34);
-      centre.y=1.2+Math.sin(performance.now()*.008)*.025;
+      centre.y=1.34+Math.sin(performance.now()*.008)*.025;
       const offset=new THREE.Vector3(0,.86,0).applyEuler(rafiya.rotation).multiplyScalar(.94);
       rafiya.position.copy(centre).sub(offset);
       // swing camera to his front-side: the carry reads clearly, not from behind
@@ -831,9 +831,9 @@ $('kissYes').onclick=async()=>{
       ashik.userData.armL.rotation.set(-.75*e,0,.5*e);
       ashik.userData.armR.rotation.set(-.75*e,0,-.5*e);
       ashik.userData.foreL.rotation.z=.55*e;ashik.userData.foreR.rotation.z=-.55*e;
-      rafiya.userData.armL.rotation.set(-2.25*e,0,.45*e);
-      rafiya.userData.armR.rotation.set(-2.25*e,0,-.45*e);
-      rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.95*e;
+      rafiya.userData.armL.rotation.set(-1.8*e,0,.45*e);
+      rafiya.userData.armR.rotation.set(-1.8*e,0,-.45*e);
+      rafiya.userData.foreL.rotation.x=rafiya.userData.foreR.rotation.x=-1.55*e;
       ashik.userData.torso.rotation.x=.16*e;
       rafiya.userData.torso.rotation.x=.1*e;
       ashik.userData.head.rotation.set(.24*e,0,.18*e);
